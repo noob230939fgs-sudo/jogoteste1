@@ -218,6 +218,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       100% { transform: scale(1.5); opacity: 0; }
     }
     .countdown-number {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    .countdown-number.animate-pop {
       animation: countdown-pop 1s ease-out forwards;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -412,7 +416,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- COUNTDOWN SCREEN -->
     <div id="screen-countdown" class="screen items-center justify-center px-page-margin py-gutter-xl">
       <div class="text-center">
-        <div id="countdown-number" class="font-display text-[160px] text-accent-pink" style="opacity: 0;">3</div>
+        <div id="countdown-number" class="font-display text-[160px] text-accent-pink countdown-number">3</div>
       </div>
     </div>
 

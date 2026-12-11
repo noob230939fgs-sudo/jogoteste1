@@ -317,11 +317,10 @@ function startCountdown() {
 
   function showNumber(n) {
     numberEl.textContent = n;
-    numberEl.style.opacity = '0';
-    numberEl.style.transform = 'scale(0.5)';
-    // Force reflow
-    numberEl.offsetHeight;
-    numberEl.style.animation = 'countdown-pop 1s ease-out forwards';
+    // Remove animation class, force reflow, then add it back to restart
+    numberEl.classList.remove('animate-pop');
+    void numberEl.offsetWidth; // force reflow
+    numberEl.classList.add('animate-pop');
   }
 
   showNumber(3);
@@ -332,7 +331,7 @@ function startCountdown() {
       showNumber(count);
     } else {
       clearInterval(timer);
-      numberEl.style.animation = '';
+      numberEl.classList.remove('animate-pop');
       enterGameScreen();
     }
   }, COUNTDOWN_DURATION);
