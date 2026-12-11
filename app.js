@@ -389,11 +389,13 @@ function setupCardInteraction() {
   const holdIndicator = document.getElementById('hold-indicator');
   const holdRing = document.getElementById('hold-ring');
   const holdText = holdIndicator.querySelector('span:last-child');
-  const btnNext = document.getElementById('btn-next-question');
 
-  // Remove old listeners
+  // Remove old listeners by cloning (fresh element without listeners)
   cardInner.replaceWith(cardInner.cloneNode(true));
   const newCardInner = document.getElementById('card-inner');
+
+  // Query btnNext AFTER clone so it points to the new button in DOM
+  const btnNext = document.getElementById('btn-next-question');
 
   let holdInterval = null;
 
