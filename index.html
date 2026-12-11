@@ -112,9 +112,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .float-card {
       animation: floatSlow 5s ease-in-out infinite;
     }
-    @media (prefers-reduced-motion: reduce) {
-      .float-card { animation: none; }
+
+    /* Screen management */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+      overflow: hidden;
     }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      z-index: 10;
+    }
+
     /* Card flip animation */
     .card-container {
       perspective: 1000px;
@@ -177,13 +191,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       border-top-color: #A56BFA;
       border-radius: 50%;
       opacity: 0;
-      animation: spin 1s linear infinite;
     }
     .hold-ring.active {
       opacity: 1;
+      animation: spin 1s linear infinite;
     }
     @keyframes spin {
       to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    /* Progress ring using conic gradient */
+    .hold-ring.active::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #A56BFA calc(var(--progress, 0) * 360deg), transparent 0deg);
+      mask: radial-gradient(circle at center, transparent 70%, black 71%);
+      -webkit-mask: radial-gradient(circle at center, transparent 70%, black 71%);
+      animation: none;
     }
     /* Countdown animation */
     @keyframes countdown-pop {
@@ -195,24 +220,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .countdown-number {
       animation: countdown-pop 1s ease-out forwards;
     }
-    /* Screen transitions */
-    .screen {
-      display: none;
-    }
-    .screen.active {
-      display: flex;
-    }
-    /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       .card-inner { transition: none; }
       .countdown-number { animation: none; opacity: 1; transform: scale(1); }
+      .screen { transition: none; }
     }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
-  <div id="app" class="relative min-h-screen w-full max-w-md mx-auto night-sky overflow-hidden">
+  <div id="app" class="relative h-screen w-full max-w-md mx-auto night-sky overflow-hidden">
     <!-- MENU SCREEN -->
-    <div id="screen-menu" class="screen active flex flex-col justify-between px-page-margin py-gutter-xl min-h-screen">
+    <div id="screen-menu" class="screen active px-page-margin py-gutter-xl">
       <header class="relative z-10 flex items-center justify-between pt-gutter-sm">
         <div class="flex items-center gap-gutter-sm">
           <span class="material-symbols-outlined text-accent-pink text-title-lg" aria-hidden="true">auto_awesome</span>
@@ -223,7 +241,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </header>
 
-      <main class="relative z-10 flex flex-col items-center text-center gap-gutter-xl my-auto py-gutter-lg flex-1">
+      <main class="relative z-10 flex flex-col items-center text-center gap-gutter-xl my-auto py-gutter-lg flex-1 overflow-y-auto">
         <div class="flex flex-col items-center gap-gutter-xs">
           <h1 class="font-display text-display-lg-mobile text-on-surface tracking-widest">NOCTURNA</h1>
           <p class="font-body text-body-md text-on-surface-muted max-w-xs text-pretty">Reúna a roda, puxe uma carta e revele o que a noite esconde.</p>
@@ -249,7 +267,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </main>
 
-      <footer class="relative z-10 flex flex-col gap-gutter-md pb-gutter-sm">
+      <footer class="relative z-10 flex flex-col gap-gutter-md pb-gutter-sm shrink-0">
         <button id="btn-play" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-full bg-primary play-glow text-on-primary border border-primary-luminous/50 hover:opacity-95 active:scale-95 transition-transform transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-pink">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">playing_cards</span>
           <span class="font-label text-label-lg tracking-widest">JOGAR</span>
@@ -262,7 +280,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- SETTINGS MODAL (Global) -->
-    <div id="modal-settings" hidden class="fixed inset-0 z-50 bg-scrim/80 flex items-center justify-center p-page-margin">
+    <div id="modal-settings" hidden class="fixed inset-0 z-[100] bg-scrim/80 flex items-center justify-center p-page-margin">
       <div role="dialog" aria-modal="true" aria-labelledby="settings-title" class="w-full max-w-sm rounded-lg bg-surface-container border border-outline p-gutter-xl shadow-2xl shadow-scrim/90 flex flex-col gap-gutter-lg">
         <header class="flex items-center justify-between gap-gutter-md">
           <h2 id="settings-title" class="font-headline text-headline-md text-on-surface">Configurações</h2>
@@ -289,8 +307,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- QUESTION MANAGEMENT SCREEN -->
-    <div id="screen-questions" class="screen min-h-screen flex flex-col px-page-margin py-gutter-xl gap-gutter-lg">
-      <header class="flex items-center justify-between gap-gutter-md">
+    <div id="screen-questions" class="screen px-page-margin py-gutter-xl gap-gutter-lg">
+      <header class="flex items-center justify-between gap-gutter-md shrink-0">
         <button id="btn-back-menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container text-on-surface border border-outline active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
         </button>
@@ -303,7 +321,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </header>
 
-      <div class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-md shrink-0">
         <button id="btn-add-question" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-primary text-on-primary border border-primary-luminous/40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-md">add</span>
           <span class="font-label text-label-lg">Nova pergunta</span>
@@ -316,8 +334,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- ADD QUESTION SCREEN -->
-    <div id="screen-add-question" class="screen min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl gap-gutter-xl">
-      <header class="flex items-center justify-between gap-gutter-md">
+    <div id="screen-add-question" class="screen px-page-margin py-gutter-xl gap-gutter-xl">
+      <header class="flex items-center justify-between gap-gutter-md shrink-0">
         <button id="btn-back-questions" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container text-on-surface border border-outline active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
         </button>
@@ -325,7 +343,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="w-11 h-11"></div>
       </header>
 
-      <main class="flex-1 flex flex-col justify-center">
+      <main class="flex-1 flex flex-col justify-center overflow-y-auto">
         <form id="new-question-form" class="rounded-lg bg-surface-container border border-outline p-gutter-xl shadow-2xl shadow-scrim/80 flex flex-col gap-gutter-lg">
           <div class="flex items-center gap-gutter-sm text-accent-pink">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
@@ -342,7 +360,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </form>
       </main>
 
-      <footer class="flex flex-col gap-gutter-md pb-gutter-sm">
+      <footer class="flex flex-col gap-gutter-md pb-gutter-sm shrink-0">
         <button type="submit" form="new-question-form" id="btn-save-question" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary border border-primary-luminous/40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-md">check</span>
           <span class="font-label text-label-lg">Salvar pergunta</span>
@@ -354,8 +372,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- EDIT QUESTION SCREEN -->
-    <div id="screen-edit-question" class="screen min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl gap-gutter-xl">
-      <header class="flex items-center justify-between gap-gutter-md">
+    <div id="screen-edit-question" class="screen px-page-margin py-gutter-xl gap-gutter-xl">
+      <header class="flex items-center justify-between gap-gutter-md shrink-0">
         <button id="btn-back-questions-edit" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container text-on-surface border border-outline active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
         </button>
@@ -363,7 +381,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="w-11 h-11"></div>
       </header>
 
-      <main class="flex-1 flex flex-col justify-center">
+      <main class="flex-1 flex flex-col justify-center overflow-y-auto">
         <form id="edit-question-form" class="rounded-lg bg-surface-container border border-outline p-gutter-xl shadow-2xl shadow-scrim/80 flex flex-col gap-gutter-lg">
           <div class="flex items-center gap-gutter-sm text-accent-pink">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
@@ -380,7 +398,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </form>
       </main>
 
-      <footer class="flex flex-col gap-gutter-md pb-gutter-sm">
+      <footer class="flex flex-col gap-gutter-md pb-gutter-sm shrink-0">
         <button type="submit" form="edit-question-form" id="btn-save-edit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary border border-primary-luminous/40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-md">save</span>
           <span class="font-label text-label-lg">Salvar alterações</span>
@@ -392,15 +410,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- COUNTDOWN SCREEN -->
-    <div id="screen-countdown" class="screen active min-h-screen flex flex-col items-center justify-center px-page-margin py-gutter-xl">
+    <div id="screen-countdown" class="screen items-center justify-center px-page-margin py-gutter-xl">
       <div class="text-center">
-        <div id="countdown-number" class="font-display text-[160px] text-accent-pink countdown-number" style="opacity: 0;">3</div>
+        <div id="countdown-number" class="font-display text-[160px] text-accent-pink" style="opacity: 0;">3</div>
       </div>
     </div>
 
     <!-- GAME SCREEN -->
-    <div id="screen-game" class="screen min-h-screen flex flex-col px-page-margin py-gutter-xl">
-      <header class="flex items-center justify-between pt-gutter-sm">
+    <div id="screen-game" class="screen px-page-margin py-gutter-xl">
+      <header class="flex items-center justify-between pt-gutter-sm shrink-0">
         <button id="btn-back-game" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container text-on-surface border border-outline active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
           <span class="material-symbols-outlined text-title-lg">arrow_back</span>
         </button>
@@ -413,9 +431,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </header>
 
-      <main class="flex-1 flex items-center justify-center py-gutter-lg">
-        <div id="card-container" class="card-container w-full max-w-xs">
-          <div id="card-inner" class="card-inner h-[450px]">
+      <main class="flex-1 flex items-center justify-center py-gutter-lg overflow-hidden">
+        <div id="card-container" class="card-container w-full max-w-xs h-[450px]">
+          <div id="card-inner" class="card-inner">
             <!-- Card Back -->
             <div class="card-face card-back">
               <div class="w-full flex items-center justify-between text-accent-pink/70 mb-4">
@@ -446,26 +464,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- GAME OVER SCREEN -->
-    <div id="screen-gameover" class="screen min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
-      <main class="relative z-10 flex flex-col items-center text-center gap-gutter-xl my-auto py-gutter-lg flex-1">
+    <div id="screen-gameover" class="screen px-page-margin py-gutter-xl">
+      <main class="relative z-10 flex flex-col items-center text-center gap-gutter-xl my-auto py-gutter-lg flex-1 overflow-y-auto">
         <div class="flex flex-col items-center gap-gutter-xs">
           <h1 class="font-display text-display-lg-mobile text-on-surface tracking-widest">FIM DE JOGO</h1>
           <p id="gameover-count" class="font-body text-body-md text-on-surface-muted max-w-xs text-pretty">Você respondeu 0 perguntas.</p>
         </div>
 
-        <div class="relative float-card w-52 h-76 rounded-xl bg-primary-dark border border-primary-luminous/50 card-aura p-gutter-lg flex flex-col items-center justify-between">
-          <div class="w-full flex items-center justify-between text-accent-pink/70">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">star</span>
-            <span class="font-label text-label-sm text-on-surface-muted">PARTIDA CONCLUÍDA</span>
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">star</span>
-          </div>
-          <div class="w-24 h-24 rounded-full border border-primary-luminous/40 bg-surface-container/80 flex items-center justify-center">
-            <span class="font-display text-display-lg-mobile text-accent-pink">✓</span>
+        <div class="relative flex items-center justify-center py-gutter-md">
+          <div aria-hidden="true" class="absolute w-48 h-72 rounded-xl bg-surface-container border border-outline rotate-6 translate-x-3 translate-y-2 opacity-75"></div>
+          <div class="relative float-card w-52 h-76 rounded-xl bg-primary-dark border border-primary-luminous/50 card-aura p-gutter-lg flex flex-col items-center justify-between">
+            <div class="w-full flex items-center justify-between text-accent-pink/70">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">star</span>
+              <span class="font-label text-label-sm text-on-surface-muted">PARTIDA CONCLUÍDA</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">star</span>
+            </div>
+            <div class="w-24 h-24 rounded-full border border-primary-luminous/40 bg-surface-container/80 flex items-center justify-center">
+              <span class="font-display text-display-lg-mobile text-accent-pink">✓</span>
+            </div>
           </div>
         </div>
       </main>
 
-      <footer class="relative z-10 flex flex-col gap-gutter-md pb-gutter-sm">
+      <footer class="relative z-10 flex flex-col gap-gutter-md pb-gutter-sm shrink-0">
         <button id="btn-play-again" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-full bg-primary play-glow text-on-primary border border-primary-luminous/50 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-pink">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">refresh</span>
           <span class="font-label text-label-lg tracking-widest">JOGAR NOVAMENTE</span>

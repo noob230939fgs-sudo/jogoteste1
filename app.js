@@ -52,6 +52,7 @@ let gameState = {
 let holdTimer = null;
 let holdStartTime = 0;
 let currentEditId = null;
+let confirmCallback = null;
 
 // ----- DOM ELEMENTS -----
 const screens = {
@@ -86,14 +87,42 @@ function fisherYatesShuffle(array) {
 function showScreen(screenName) {
   Object.values(screens).forEach(s => s.classList.remove('active'));
   screens[screenName]?.classList.add('active');
+  // Scroll to top for screens that have scrollable content
+  screens[screenName]?.scrollTo(0, 0);
 }
 
 function showModal(modalName) {
   modals[modalName].hidden = false;
+  // Focus trap for accessibility
+  modals[modalName]?.querySelector('button')?.focus();
 }
 
 function hideModal(modalName) {
   modals[modalName].hidden = true;
+}
+
+// ----- MODAL CONFIRM HTML (injected once) -----
+function ensureConfirmModal() {
+  if (document.getElementById('modal-confirm')) return;
+
+  const modalHtml = `
+    <div id="modal-confirm" hidden class="fixed inset-0 z-[100] bg-scrim/80 flex items-center justify-center p-page-margin">
+      <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="w-full max-w-sm rounded-lg bg-surface-container border border-outline p-gutter-xl shadow-2xl shadow-scrim/90 flex flex-col gap-gutter-lg">
+        <h2 id="confirm-title" class="font-headline text-headline-md text-on-surface text-center"></h2>
+        <p id="confirm-message" class="font-body text-body-md text-on-surface-muted text-center"></p>
+        <footer class="flex gap-gutter-md justify-end pt-gutter-md">
+          <button id="btn-confirm-cancel" type="button" class="px-gutter-xl py-gutter-sm rounded-full bg-surface-container text-on-surface border border-outline active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
+            <span class="font-label text-label-lg">Cancelar</span>
+          </button>
+          <button id="btn-confirm-ok" type="button" class="px-gutter-xl py-gutter-sm rounded-full bg-error text-on-error border border-error/40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">
+            <span class="font-label text-label-lg">Confirmar</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+  modals.confirm = document.getElementById('modal-confirm');
 }
 
 // ----- STORAGE -----
@@ -483,8 +512,7 @@ function openEditQuestion(id) {
 }
 
 function confirmDelete(id) {
-  const question = questions.find(q => q.id === id);
-  if (!question) return;
+  ensureConfirmModal();
 
   document.getElementById('confirm-title').textContent = 'Excluir pergunta?';
   document.getElementById('confirm-message').textContent = 'Esta ação não pode ser desfeita.';
@@ -510,6 +538,8 @@ function confirmDelete(id) {
 }
 
 function confirmRestore() {
+  ensureConfirmModal();
+
   document.getElementById('confirm-title').textContent = 'Restaurar baralho original?';
   document.getElementById('confirm-message').textContent = 'Isso apagará suas perguntas personalizadas e restaurará as originais.';
 
@@ -636,6 +666,7 @@ function initEventListeners() {
 function init() {
   loadQuestions();
   loadSettings();
+  ensureConfirmModal();
   initEventListeners();
   updateMenuCount();
   showScreen('menu');
