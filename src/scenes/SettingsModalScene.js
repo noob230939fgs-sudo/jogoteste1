@@ -58,10 +58,10 @@ export default class SettingsModalScene extends Phaser.Scene {
   }
 
   setupEvents() {
-    const btnClose = this.domElement.getChildByID('btn-close');
-    const btnContinue = this.domElement.getChildByID('btn-continue');
-    const shuffleInput = this.domElement.getChildByID('setting-shuffle');
-    const vibrationInput = this.domElement.getChildByID('setting-vibration');
+    const btnClose = this.domElement.getChildById('btn-close');
+    const btnContinue = this.domElement.getChildById('btn-continue');
+    const shuffleInput = this.domElement.getChildById('setting-shuffle');
+    const vibrationInput = this.domElement.getChildById('setting-vibration');
     const settings = getSettings();
 
     const close = () => {

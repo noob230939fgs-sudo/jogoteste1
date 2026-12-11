@@ -21,7 +21,10 @@ export const SCENES = {
   COUNTDOWN: 'CountdownScene',
   GAME: 'GameScene',
   GAME_OVER: 'GameOverScene',
-  SETTINGS: 'SettingsModal'
+  QUESTION_MANAGEMENT: 'QuestionManagementScene',
+  ADD_QUESTION: 'AddQuestionScene',
+  EDIT_QUESTION: 'EditQuestionScene',
+  SETTINGS_MODAL: 'SettingsModalScene'
 };
 
 export const CARD_CONFIG = {

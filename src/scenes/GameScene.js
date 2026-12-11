@@ -57,13 +57,13 @@ export default class GameScene extends Phaser.Scene {
   }
 
   setupEvents() {
-    this.domElement.getChildByID('btn-back').addEventListener('click', () => {
+    this.domElement.getChildById('btn-back').addEventListener('click', () => {
       if (confirm('Deseja realmente sair da partida?')) {
         this.scene.start(SCENES.MENU);
       }
     });
 
-    this.domElement.getChildByID('btn-pause').addEventListener('click', () => {
+    this.domElement.getChildById('btn-pause').addEventListener('click', () => {
       this.scene.pause();
       this.scene.launch('SettingsModalScene', { returnScene: SCENES.GAME });
     });
@@ -78,8 +78,8 @@ export default class GameScene extends Phaser.Scene {
     const gm = getGameManager();
     const session = gm.getSessionData();
 
-    this.domElement.getChildByID('round-label').textContent = `PERGUNTA #${session.round}`;
-    this.domElement.getChildByID('progress-label').textContent = `${session.round} de ${session.totalQuestions}`;
+    this.domElement.getChildById('round-label').textContent = `PERGUNTA #${session.round}`;
+    this.domElement.getChildById('progress-label').textContent = `${session.round} de ${session.totalQuestions}`;
   }
 
   nextRound() {

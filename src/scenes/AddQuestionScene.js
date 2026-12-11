@@ -58,11 +58,11 @@ export default class AddQuestionScene extends Phaser.Scene {
   }
 
   setupEvents() {
-    const input = this.domElement.getChildByID('question-input');
-    const counter = this.domElement.getChildByID('char-counter');
-    const form = this.domElement.getChildByID('new-question-form');
-    const btnBack = this.domElement.getChildByID('btn-back');
-    const btnCancel = this.domElement.getChildByID('btn-cancel');
+    const input = this.domElement.getChildById('question-input');
+    const counter = this.domElement.getChildById('char-counter');
+    const form = this.domElement.getChildById('new-question-form');
+    const btnBack = this.domElement.getChildById('btn-back');
+    const btnCancel = this.domElement.getChildById('btn-cancel');
 
     if (input && counter) {
       input.addEventListener('input', () => {
@@ -87,13 +87,13 @@ export default class AddQuestionScene extends Phaser.Scene {
 
     if (btnBack) {
       btnBack.addEventListener('click', () => {
-        this.scene.start('QuestionManagementScene');
+        this.scene.start(SCENES.QUESTION_MANAGEMENT);
       });
     }
 
     if (btnCancel) {
       btnCancel.addEventListener('click', () => {
-        this.scene.start('QuestionManagementScene');
+        this.scene.start(SCENES.QUESTION_MANAGEMENT);
       });
     }
   }

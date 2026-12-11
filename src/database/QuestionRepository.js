@@ -6,7 +6,6 @@ import {
   deleteQuestion as dbDelete,
   restoreDefaultQuestions as dbRestore
 } from '../database/Database';
-import { v4 as uuidv4 } from 'uuid'; // I don't have uuid installed, I'll use a simple generator
 
 function generateId() {
   return 'q-' + Math.random().toString(36).substr(2, 9);

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLORS } from '../utils/constants';
+import { SCENES } from '../utils/constants';
 
 export default class MenuScene extends Phaser.Scene {
   constructor() {
@@ -80,16 +80,16 @@ export default class MenuScene extends Phaser.Scene {
     domElement.setElementSize(400, 800);
 
     // Event Listeners
-    domElement.getChildByID('btn-play').addEventListener('click', () => {
+    domElement.getChildById('btn-play').addEventListener('click', () => {
       this.scene.start(SCENES.COUNTDOWN);
     });
 
-    domElement.getChildByID('btn-questions').addEventListener('click', () => {
-      this.scene.start('QuestionManagementScene');
+    domElement.getChildById('btn-questions').addEventListener('click', () => {
+      this.scene.start(SCENES.QUESTION_MANAGEMENT);
     });
 
-    domElement.getChildByID('btn-settings').addEventListener('click', () => {
-      console.log('Open Settings');
+    domElement.getChildById('btn-settings').addEventListener('click', () => {
+      this.scene.launch(SCENES.SETTINGS_MODAL);
     });
 
     // Update question count from DB
@@ -100,7 +100,7 @@ export default class MenuScene extends Phaser.Scene {
     try {
       const { getActiveQuestions } = await import('../database/Database');
       const questions = await getActiveQuestions();
-      const countLabel = domElement.getChildByID('question-count');
+      const countLabel = domElement.getChildById('question-count');
       if (countLabel) {
         countLabel.textContent = `${questions.length} CARTAS PRONTAS`;
       }

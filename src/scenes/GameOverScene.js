@@ -54,12 +54,12 @@ export default class GameOverScene extends Phaser.Scene {
     const domElement = this.add.dom(width / 2, height / 2).createFromHTML(overHtml);
     domElement.setElementSize(width, height);
 
-    domElement.getChildByID('btn-play-again').addEventListener('click', () => {
+    domElement.getChildById('btn-play-again').addEventListener('click', () => {
       resetGameManager();
       this.scene.start(SCENES.COUNTDOWN);
     });
 
-    domElement.getChildByID('btn-menu').addEventListener('click', () => {
+    domElement.getChildById('btn-menu').addEventListener('click', () => {
       resetGameManager();
       this.scene.start(SCENES.MENU);
     });

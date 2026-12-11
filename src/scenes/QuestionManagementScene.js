@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLORS } from '../utils/constants';
+import { SCENES } from '../utils/constants';
 import { getAllQuestions, deleteQuestion } from '../database/Database';
 
 export default class QuestionManagementScene extends Phaser.Scene {
@@ -66,15 +66,15 @@ export default class QuestionManagementScene extends Phaser.Scene {
   }
 
   setupEvents() {
-    this.domElement.getChildByID('btn-back-menu').addEventListener('click', () => {
+    this.domElement.getChildById('btn-back-menu').addEventListener('click', () => {
       this.scene.start(SCENES.MENU);
     });
 
-    this.domElement.getChildByID('btn-add-question').addEventListener('click', () => {
-      this.scene.start('AddQuestionScene');
+    this.domElement.getChildById('btn-add-question').addEventListener('click', () => {
+      this.scene.start(SCENES.ADD_QUESTION);
     });
 
-    this.domElement.getChildByID('btn-restore').addEventListener('click', async () => {
+    this.domElement.getChildById('btn-restore').addEventListener('click', async () => {
       if (confirm('Deseja restaurar as perguntas originais? Isso apagará suas perguntas personalizadas.')) {
         const { restoreDefaultQuestions } = await import('../database/Database');
         await restoreDefaultQuestions();
@@ -82,7 +82,7 @@ export default class QuestionManagementScene extends Phaser.Scene {
       }
     });
 
-    const list = this.domElement.getChildByID('questions-list');
+    const list = this.domElement.getChildById('questions-list');
     list.addEventListener('click', async (e) => {
       const editBtn = e.target.closest('.btn-edit');
       const deleteBtn = e.target.closest('.btn-delete');
@@ -92,7 +92,7 @@ export default class QuestionManagementScene extends Phaser.Scene {
       const id = article.dataset.id;
 
       if (editBtn) {
-        this.scene.start('EditQuestionScene', { questionId: id });
+        this.scene.start(SCENES.EDIT_QUESTION, { questionId: id });
       } else if (deleteBtn) {
         if (confirm('Excluir esta pergunta?')) {
           await deleteQuestion(id);
@@ -104,8 +104,8 @@ export default class QuestionManagementScene extends Phaser.Scene {
   }
 
   updateCount() {
-    const list = this.domElement.getChildByID('questions-list');
-    const countEl = this.domElement.getChildByID('deck-count');
+    const list = this.domElement.getChildById('questions-list');
+    const countEl = this.domElement.getChildById('deck-count');
     const count = list.querySelectorAll('article').length;
     countEl.textContent = `${count} perguntas`;
   }
