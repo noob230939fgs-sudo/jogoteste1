@@ -6,18 +6,32 @@
 const STORAGE_KEY = 'nocturna_questions';
 const SETTINGS_KEY = 'nocturna_settings';
 const DEFAULT_QUESTIONS = [
-  { id: 'q-001', text: 'Qual é seu maior sonho?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-002', text: 'Se pudesse jantar com qualquer pessoa, viva ou morta, quem seria?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-003', text: 'Qual superpoder você escolheria?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-004', text: 'Qual foi o melhor conselho que já recebeu?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-005', text: 'Se ganhasse na loteria, qual a primeira coisa que faria?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-006', text: 'Qual lugar do mundo você mais gostaria de conhecer?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-007', text: 'Qual livro ou filme mudou sua forma de pensar?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-008', text: 'Se pudesse voltar no tempo, qual conselho daria para seu eu mais novo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-009', text: 'Qual sua maior conquista até hoje?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-010', text: 'O que te faz sorrir mesmo nos piores dias?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-011', text: 'Se pudesse dominar qualquer habilidade instantaneamente, qual seria?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-012', text: 'Qual memória da infância você mais valoriza?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() }
+  { id: 'q-001', text: 'Quem você acha que já traiu?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-002', text: 'Quem você acha que já beijou duas pessoas diferentes na mesma festa?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-003', text: 'Quem você acha que já ficou com alguém comprometido?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-004', text: 'Quem você acha que já ficou com o ex de um amigo ou amiga?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-005', text: 'Quem você acha que já conversou com duas pessoas ao mesmo tempo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-006', text: 'Quem você acha que já ficou com alguém e depois fingiu que não conhecia?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-007', text: 'Quem você acha que já beijou alguém desta roda?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-008', text: 'Quem você acha que já teve interesse amoroso no parceiro de um amigo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-009', text: 'Quem você acha que já inventou estar solteiro para ficar com alguém?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-010', text: 'Quem você acha que já manteve um contatinho escondido enquanto namorava?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-011', text: 'Quem você acha que já ficou com alguém só porque tinha dinheiro ou status?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-012', text: 'Quem você acha que já mandou mensagem para o ex enquanto estava ficando com outra pessoa?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-013', text: 'Quem você acha que já ficou com alguém e, no dia seguinte, se arrependeu?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-014', text: 'Quem você acha que já teve um caso com alguém do próprio círculo de amizades?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-015', text: 'Quem você acha que já apagou conversas para não ser descoberto por alguém?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-016', text: 'Quem você acha que já ficou com alguém que outra pessoa da roda gostava?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-017', text: 'Quem você acha que já teve vontade de beijar alguém do mesmo sexo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-018', text: 'Quem você acha que já ficou com alguém muito mais velho?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-019', text: 'Quem você acha que já teve um relacionamento com duas pessoas sem que elas soubessem uma da outra?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-020', text: 'Quem você acha que já deu em cima de alguém mesmo sabendo que essa pessoa estava acompanhada?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-021', text: 'Quem você acha que já teve um encontro secreto e inventou outra desculpa para sair de casa?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-022', text: 'Quem você acha que já ficou com alguém por vingança?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-023', text: 'Quem você acha que já teve interesse em duas pessoas da mesma família?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-024', text: 'Quem você acha que já ficou com alguém que conheceu há menos de uma hora?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-025', text: 'Quem você acha que já escondeu uma ficada porque teria vergonha de contar aos amigos?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
+  { id: 'q-026', text: 'Quem você acha que já tentou conquistar alguém que estava interessado em um amigo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() }
 ];
 
 const HOLD_TIME = 600;
