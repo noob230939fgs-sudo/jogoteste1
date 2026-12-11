@@ -477,6 +477,7 @@ function nextRound() {
 
   updateGameUI();
   renderCurrentQuestion();
+  setupCardInteraction();
 }
 
 function endGame() {
