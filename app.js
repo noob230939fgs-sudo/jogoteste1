@@ -2,37 +2,13 @@
 // NOCTURNA - Vanilla JS Game Logic
 // ============================================
 
+import { DEFAULT_QUESTIONS, getDefaultQuestions } from './src/database/DefaultQuestions.js';
+
 // ----- CONSTANTS -----
 const STORAGE_KEY = 'nocturna_questions';
+const DECK_VERSION_KEY = 'nocturna_deck_version';
+const DECK_VERSION = 2; // v2: 111 default questions from src/database/DefaultQuestions.js
 const SETTINGS_KEY = 'nocturna_settings';
-const DEFAULT_QUESTIONS = [
-  { id: 'q-001', text: 'Quem você acha que já traiu?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-002', text: 'Quem você acha que já beijou duas pessoas diferentes na mesma festa?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-003', text: 'Quem você acha que já ficou com alguém comprometido?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-004', text: 'Quem você acha que já ficou com o ex de um amigo ou amiga?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-005', text: 'Quem você acha que já conversou com duas pessoas ao mesmo tempo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-006', text: 'Quem você acha que já ficou com alguém e depois fingiu que não conhecia?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-007', text: 'Quem você acha que já beijou alguém desta roda?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-008', text: 'Quem você acha que já teve interesse amoroso no parceiro de um amigo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-009', text: 'Quem você acha que já inventou estar solteiro para ficar com alguém?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-010', text: 'Quem você acha que já manteve um contatinho escondido enquanto namorava?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-011', text: 'Quem você acha que já ficou com alguém só porque tinha dinheiro ou status?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-012', text: 'Quem você acha que já mandou mensagem para o ex enquanto estava ficando com outra pessoa?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-013', text: 'Quem você acha que já ficou com alguém e, no dia seguinte, se arrependeu?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-014', text: 'Quem você acha que já teve um caso com alguém do próprio círculo de amizades?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-015', text: 'Quem você acha que já apagou conversas para não ser descoberto por alguém?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-016', text: 'Quem você acha que já ficou com alguém que outra pessoa da roda gostava?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-017', text: 'Quem você acha que já teve vontade de beijar alguém do mesmo sexo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-018', text: 'Quem você acha que já ficou com alguém muito mais velho?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-019', text: 'Quem você acha que já teve um relacionamento com duas pessoas sem que elas soubessem uma da outra?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-020', text: 'Quem você acha que já deu em cima de alguém mesmo sabendo que essa pessoa estava acompanhada?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-021', text: 'Quem você acha que já teve um encontro secreto e inventou outra desculpa para sair de casa?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-022', text: 'Quem você acha que já ficou com alguém por vingança?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-023', text: 'Quem você acha que já teve interesse em duas pessoas da mesma família?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-024', text: 'Quem você acha que já ficou com alguém que conheceu há menos de uma hora?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-025', text: 'Quem você acha que já escondeu uma ficada porque teria vergonha de contar aos amigos?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() },
-  { id: 'q-026', text: 'Quem você acha que já tentou conquistar alguém que estava interessado em um amigo?', source: 'default', active: true, modified: false, createdAt: new Date().toISOString() }
-];
 
 const HOLD_TIME = 600;
 const FLIP_DURATION = 450;
@@ -46,13 +22,18 @@ let gameState = {
   shuffledQuestions: [],
   currentIndex: 0,
   round: 1,
-  state: 'READY', // READY, COUNTDOWN, WAITING_REVEAL, REVEALING, QUESTION_REVEALED, FINISHED
+  state: 'READY', // READY, COUNTDOWN, WAITING_REVEAL, REVEALING, QUESTION_REVEALED, TRANSITIONING, FINISHED
   cardState: 'CLOSED'
 };
-let holdTimer = null;
+
+let holdRafId = null;
 let holdStartTime = 0;
+let countdownTimer = null;
+let revealTimer = null;
+let transitionTimer = null;
+let toastTimer = null;
 let currentEditId = null;
-let confirmCallback = null;
+let confirmCleanup = null;
 
 // ----- DOM ELEMENTS -----
 const screens = {
@@ -70,9 +51,14 @@ const modals = {
   confirm: document.getElementById('modal-confirm')
 };
 
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 // ----- UTILITIES -----
 function generateId() {
-  return 'q-' + Math.random().toString(36).substr(2, 9);
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return 'q-' + crypto.randomUUID().slice(0, 8);
+  }
+  return 'q-' + Math.random().toString(36).slice(2, 11);
 }
 
 function fisherYatesShuffle(array) {
@@ -84,16 +70,37 @@ function fisherYatesShuffle(array) {
   return shuffled;
 }
 
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(message, duration = 2600) {
+  const toastEl = document.getElementById('toast');
+  if (!toastEl) return;
+
+  clearTimeout(toastTimer);
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+
+  toastTimer = setTimeout(() => {
+    toastEl.hidden = true;
+  }, duration);
+}
+
 function showScreen(screenName) {
   Object.values(screens).forEach(s => s.classList.remove('active'));
   screens[screenName]?.classList.add('active');
-  // Scroll to top for screens that have scrollable content
   screens[screenName]?.scrollTo(0, 0);
+
+  if (screenName === 'menu') {
+    updateMenuCount();
+  }
 }
 
 function showModal(modalName) {
   modals[modalName].hidden = false;
-  // Focus trap for accessibility
   modals[modalName]?.querySelector('button')?.focus();
 }
 
@@ -101,55 +108,85 @@ function hideModal(modalName) {
   modals[modalName].hidden = true;
 }
 
-// ----- MODAL CONFIRM HTML (injected once) -----
-function ensureConfirmModal() {
-  if (document.getElementById('modal-confirm')) return;
+function openConfirmModal({ title, message, confirmLabel = 'Confirmar', onConfirm }) {
+  if (confirmCleanup) {
+    confirmCleanup();
+  }
 
-  const modalHtml = `
-    <div id="modal-confirm" hidden class="fixed inset-0 z-[100] bg-scrim/80 flex items-center justify-center p-page-margin">
-      <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="w-full max-w-sm rounded-lg bg-surface-container border border-outline p-gutter-xl shadow-2xl shadow-scrim/90 flex flex-col gap-gutter-lg">
-        <h2 id="confirm-title" class="font-headline text-headline-md text-on-surface text-center"></h2>
-        <p id="confirm-message" class="font-body text-body-md text-on-surface-muted text-center"></p>
-        <footer class="flex gap-gutter-md justify-end pt-gutter-md">
-          <button id="btn-confirm-cancel" type="button" class="px-gutter-xl py-gutter-sm rounded-full bg-surface-container text-on-surface border border-outline active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
-            <span class="font-label text-label-lg">Cancelar</span>
-          </button>
-          <button id="btn-confirm-ok" type="button" class="px-gutter-xl py-gutter-sm rounded-full bg-error text-on-error border border-error/40 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">
-            <span class="font-label text-label-lg">Confirmar</span>
-          </button>
-        </footer>
-      </div>
-    </div>
-  `;
-  document.body.insertAdjacentHTML('beforeend', modalHtml);
-  modals.confirm = document.getElementById('modal-confirm');
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+
+  const okBtn = document.getElementById('btn-confirm-ok');
+  const cancelBtn = document.getElementById('btn-confirm-cancel');
+  okBtn.textContent = confirmLabel;
+
+  const cleanup = () => {
+    hideModal('confirm');
+    okBtn.removeEventListener('click', handleOk);
+    cancelBtn.removeEventListener('click', cleanup);
+    confirmCleanup = null;
+  };
+
+  const handleOk = () => {
+    cleanup();
+    onConfirm();
+  };
+
+  confirmCleanup = cleanup;
+  okBtn.addEventListener('click', handleOk);
+  cancelBtn.addEventListener('click', cleanup);
+  showModal('confirm');
 }
 
 // ----- STORAGE -----
 function loadQuestions() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      questions = JSON.parse(stored);
-      // Ensure defaults exist
-      DEFAULT_QUESTIONS.forEach(dq => {
-        if (!questions.find(q => q.id === dq.id)) {
-          questions.push({ ...dq });
+    const storedVersion = Number(localStorage.getItem(DECK_VERSION_KEY) || '0');
+
+    if (stored && storedVersion === DECK_VERSION) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        questions = parsed;
+        let dirty = false;
+
+        // Add any newly introduced defaults without resurrecting soft-deleted ones (active: false)
+        DEFAULT_QUESTIONS.forEach(dq => {
+          if (!questions.some(q => q.id === dq.id)) {
+            questions.push({ ...dq });
+            dirty = true;
+          }
+        });
+
+        if (dirty) {
+          saveQuestions();
         }
-      });
-    } else {
-      questions = DEFAULT_QUESTIONS.map(q => ({ ...q }));
-      saveQuestions();
+        return;
+      }
     }
+
+    // First run or migration from legacy 26-question v1 deck -> preserve custom questions & seed exact 111 defaults
+    let customQuestions = [];
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        customQuestions = parsed.filter(q => q && q.source === 'custom' && q.active !== false);
+      }
+    }
+
+    questions = [...getDefaultQuestions(), ...customQuestions];
+    saveQuestions();
+    localStorage.setItem(DECK_VERSION_KEY, String(DECK_VERSION));
   } catch (e) {
     console.error('Failed to load questions:', e);
-    questions = DEFAULT_QUESTIONS.map(q => ({ ...q }));
+    questions = getDefaultQuestions();
   }
 }
 
 function saveQuestions() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+    localStorage.setItem(DECK_VERSION_KEY, String(DECK_VERSION));
   } catch (e) {
     console.error('Failed to save questions:', e);
   }
@@ -161,7 +198,6 @@ function loadSettings() {
     if (stored) {
       settings = { ...settings, ...JSON.parse(stored) };
     }
-    // Apply to UI
     document.getElementById('setting-shuffle').checked = settings.shuffleOnStart;
     document.getElementById('setting-vibration').checked = settings.vibrationEnabled;
   } catch (e) {
@@ -179,7 +215,13 @@ function saveSettings() {
 
 // ----- QUESTION MANAGEMENT -----
 function getActiveQuestions() {
-  return questions.filter(q => q.active);
+  return questions.filter(q => q.active !== false);
+}
+
+function updateMenuCount() {
+  const activeCount = getActiveQuestions().length;
+  const label = activeCount === 1 ? '1 CARTA PRONTA' : `${activeCount} CARTAS PRONTAS`;
+  document.getElementById('menu-question-count').textContent = label;
 }
 
 function addQuestion(text) {
@@ -197,6 +239,7 @@ function addQuestion(text) {
 
   questions.push(newQuestion);
   saveQuestions();
+  updateMenuCount();
   return newQuestion;
 }
 
@@ -217,93 +260,99 @@ function updateQuestion(id, text) {
 }
 
 function deleteQuestion(id) {
-  questions = questions.filter(q => q.id !== id);
+  const index = questions.findIndex(q => q.id === id);
+  if (index === -1) return;
+
+  if (questions[index].source === 'default') {
+    // Soft-delete default questions so they stay removed across page reloads
+    questions[index] = { ...questions[index], active: false };
+  } else {
+    questions.splice(index, 1);
+  }
+
   saveQuestions();
+  updateMenuCount();
 }
 
 function restoreDefaultQuestions() {
-  const customIds = questions.filter(q => q.source === 'custom').map(q => q.id);
-  questions = questions.filter(q => q.source === 'default');
-
-  // Reset modified defaults
-  questions = questions.map(q => {
-    const original = DEFAULT_QUESTIONS.find(dq => dq.id === q.id);
-    return original ? { ...original } : q;
-  });
-
-  // Add back any defaults that were deleted
-  DEFAULT_QUESTIONS.forEach(dq => {
-    if (!questions.find(q => q.id === dq.id)) {
-      questions.push({ ...dq });
-    }
-  });
-
+  questions = getDefaultQuestions();
   saveQuestions();
+  updateMenuCount();
 }
 
 function renderQuestionsList() {
   const list = document.getElementById('questions-list');
   const countEl = document.getElementById('deck-count');
+  const activeQuestions = getActiveQuestions();
 
-  list.innerHTML = questions.map(q => `
-    <article class="rounded-md bg-surface-container border border-outline p-gutter-lg flex flex-col gap-gutter-md" data-id="${q.id}">
+  countEl.textContent = `${activeQuestions.length} pergunta${activeQuestions.length !== 1 ? 's' : ''}`;
+
+  if (activeQuestions.length === 0) {
+    list.innerHTML = `
+      <div class="rounded-lg bg-surface-container border border-outline p-gutter-xl text-center flex flex-col items-center gap-gutter-md my-auto">
+        <span class="material-symbols-outlined text-display-lg-mobile text-accent-pink" aria-hidden="true">style</span>
+        <p class="font-body text-body-md text-on-surface-muted">Seu baralho está vazio. Adicione uma nova pergunta ou restaure as ${DEFAULT_QUESTIONS.length} cartas originais.</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = activeQuestions.map(q => `
+    <article class="rounded-md bg-surface-container border border-outline p-gutter-lg flex flex-col gap-gutter-md" data-id="${escapeHtml(q.id)}">
       <header class="flex items-center justify-between gap-gutter-sm">
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${q.source === 'default' ? 'bg-primary-dark text-on-primary-dark border border-outline' : 'bg-primary/20 text-accent-pink border border-accent-pink/40'}">
-          <span class="material-symbols-outlined text-label-sm">${q.source === 'default' ? 'auto_awesome' : 'edit_note'}</span>
+          <span class="material-symbols-outlined text-label-sm" aria-hidden="true">${q.source === 'default' ? 'auto_awesome' : 'edit_note'}</span>
           ${q.source === 'default' ? 'Original' : 'Criada por você'}
         </span>
         <div class="flex items-center gap-gutter-xs">
-          <button class="btn-edit inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-elevated text-on-surface active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous" aria-label="Editar pergunta">
-            <span class="material-symbols-outlined text-title-md">edit</span>
+          <button type="button" class="btn-edit inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-elevated text-on-surface active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous" aria-label="Editar pergunta">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
           </button>
-          <button class="btn-delete inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-elevated text-on-surface-muted active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error" aria-label="Excluir pergunta">
-            <span class="material-symbols-outlined text-title-md">delete</span>
+          <button type="button" class="btn-delete inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-elevated text-on-surface-muted active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error" aria-label="Excluir pergunta">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
           </button>
         </div>
       </header>
       <p class="font-body text-body-md text-on-surface">${escapeHtml(q.text)}</p>
     </article>
   `).join('');
-
-  countEl.textContent = `${questions.length} pergunta${questions.length !== 1 ? 's' : ''}`;
-
-  // Bind events
-  list.querySelectorAll('.btn-edit').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const article = e.target.closest('article');
-      openEditQuestion(article.dataset.id);
-    });
-  });
-
-  list.querySelectorAll('.btn-delete').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const article = e.target.closest('article');
-      confirmDelete(article.dataset.id);
-    });
-  });
-}
-
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
 }
 
 // ----- GAME LOGIC -----
+function clearGameTimers() {
+  if (countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+  if (revealTimer) {
+    clearTimeout(revealTimer);
+    revealTimer = null;
+  }
+  if (transitionTimer) {
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
+  }
+  cancelHold();
+}
+
 function startGame() {
+  if (gameState.state === 'COUNTDOWN') return false;
+
   const activeQuestions = getActiveQuestions();
   if (activeQuestions.length === 0) {
-    alert('Nenhuma pergunta disponível. Adicione perguntas primeiro.');
+    showToast('Nenhuma pergunta disponível. Adicione ou restaure perguntas primeiro.');
     return false;
   }
+
+  clearGameTimers();
 
   gameState.sessionId = `session-${Date.now()}`;
   gameState.shuffledQuestions = settings.shuffleOnStart
     ? fisherYatesShuffle(activeQuestions)
-    : activeQuestions;
+    : [...activeQuestions];
   gameState.currentIndex = 0;
   gameState.round = 1;
-  gameState.state = 'WAITING_REVEAL';
+  gameState.state = 'COUNTDOWN';
   gameState.cardState = 'CLOSED';
 
   showScreen('countdown');
@@ -317,7 +366,6 @@ function startCountdown() {
 
   function showNumber(n) {
     numberEl.textContent = n;
-    // Remove animation class, force reflow, then add it back to restart
     numberEl.classList.remove('animate-pop');
     void numberEl.offsetWidth; // force reflow
     numberEl.classList.add('animate-pop');
@@ -325,12 +373,13 @@ function startCountdown() {
 
   showNumber(3);
 
-  const timer = setInterval(() => {
+  countdownTimer = setInterval(() => {
     count--;
     if (count > 0) {
       showNumber(count);
     } else {
-      clearInterval(timer);
+      clearInterval(countdownTimer);
+      countdownTimer = null;
       numberEl.classList.remove('animate-pop');
       enterGameScreen();
     }
@@ -338,24 +387,35 @@ function startCountdown() {
 }
 
 function enterGameScreen() {
+  gameState.state = 'WAITING_REVEAL';
+  gameState.cardState = 'CLOSED';
+
   showScreen('game');
   updateGameUI();
   renderCurrentQuestion();
-  setupCardInteraction();
 }
 
 function updateGameUI() {
   const session = getSessionData();
   document.getElementById('round-label').textContent = `PERGUNTA #${session.round}`;
   document.getElementById('progress-label').textContent = `${session.round} de ${session.totalQuestions}`;
+
+  const nextLabel = document.getElementById('btn-next-label');
+  if (nextLabel) {
+    nextLabel.textContent = session.round >= session.totalQuestions
+      ? 'FINALIZAR PARTIDA'
+      : 'PRÓXIMA PERGUNTA';
+  }
 }
 
 function getSessionData() {
+  const total = gameState.shuffledQuestions.length;
+  const revealedBonus = gameState.state === 'QUESTION_REVEALED' ? 1 : 0;
   return {
     sessionId: gameState.sessionId,
     round: gameState.round,
-    totalQuestions: gameState.shuffledQuestions.length,
-    answeredCount: gameState.currentIndex + (gameState.state === 'QUESTION_REVEALED' || gameState.state === 'FINISHED' ? 1 : 0)
+    totalQuestions: total,
+    answeredCount: Math.min(gameState.currentIndex + revealedBonus, total)
   };
 }
 
@@ -364,102 +424,110 @@ function getCurrentQuestion() {
   return gameState.shuffledQuestions[gameState.currentIndex];
 }
 
-function renderCurrentQuestion() {
-  const question = getCurrentQuestion();
-  if (!question) return;
-
-  const questionText = document.getElementById('question-text');
-  questionText.textContent = question.text;
-
-  // Reset card to back side
-  const cardInner = document.getElementById('card-inner');
-  cardInner.classList.remove('flipped');
-
-  // Reset hold indicator
+function resetHoldVisuals() {
   const holdIndicator = document.getElementById('hold-indicator');
   const holdRing = document.getElementById('hold-ring');
   holdIndicator.classList.remove('active');
   holdRing.classList.remove('active');
+  holdRing.style.setProperty('--progress', '0');
   holdIndicator.querySelector('span:last-child').textContent = 'Segure para desvirar';
 }
 
-function setupCardInteraction() {
-  const cardInner = document.getElementById('card-inner');
+function renderCurrentQuestion() {
+  const question = getCurrentQuestion();
+  if (!question) return;
+
+  document.getElementById('question-text').textContent = question.text;
+  document.getElementById('card-inner').classList.remove('flipped');
+  resetHoldVisuals();
+}
+
+function startHold() {
+  if (gameState.state !== 'WAITING_REVEAL' || gameState.cardState !== 'CLOSED') return;
+  if (holdRafId !== null) return;
+
   const holdIndicator = document.getElementById('hold-indicator');
   const holdRing = document.getElementById('hold-ring');
   const holdText = holdIndicator.querySelector('span:last-child');
 
-  // Remove old listeners by cloning (fresh element without listeners)
-  cardInner.replaceWith(cardInner.cloneNode(true));
-  const newCardInner = document.getElementById('card-inner');
+  holdStartTime = performance.now();
+  holdIndicator.classList.add('active');
+  holdRing.classList.add('active');
+  holdRing.style.setProperty('--progress', '0');
+  holdText.textContent = 'Solte para cancelar';
 
-  // Query btnNext AFTER clone so it points to the new button in DOM
+  const tick = (now) => {
+    const elapsed = now - holdStartTime;
+    const progress = Math.min(elapsed / HOLD_TIME, 1);
+    holdRing.style.setProperty('--progress', progress.toFixed(4));
+
+    if (progress >= 1) {
+      holdRafId = null;
+      revealCard();
+      return;
+    }
+    holdRafId = requestAnimationFrame(tick);
+  };
+
+  holdRafId = requestAnimationFrame(tick);
+}
+
+function cancelHold() {
+  if (holdRafId !== null) {
+    cancelAnimationFrame(holdRafId);
+    holdRafId = null;
+  }
+  resetHoldVisuals();
+}
+
+function revealCard() {
+  if (gameState.state !== 'WAITING_REVEAL') return;
+
+  cancelHold();
+  gameState.state = 'REVEALING';
+  gameState.cardState = 'REVEALING';
+
+  if (settings.vibrationEnabled && navigator.vibrate) {
+    navigator.vibrate(50);
+  }
+
+  document.getElementById('card-inner').classList.add('flipped');
+
+  const duration = reducedMotionQuery.matches ? 0 : FLIP_DURATION;
+  revealTimer = setTimeout(() => {
+    revealTimer = null;
+    if (gameState.state !== 'REVEALING') return;
+    gameState.state = 'QUESTION_REVEALED';
+    gameState.cardState = 'REVEALED';
+  }, duration);
+}
+
+function initCardInteraction() {
+  const cardBack = document.getElementById('card-back');
   const btnNext = document.getElementById('btn-next-question');
 
-  let holdInterval = null;
-
-  function startHold() {
+  // Pointer Events only on the card back so #btn-next-question on the front is never blocked on touch screens
+  cardBack.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (gameState.state !== 'WAITING_REVEAL' || gameState.cardState !== 'CLOSED') return;
-    holdStartTime = Date.now();
-    holdIndicator.classList.add('active');
-    holdRing.classList.add('active');
-    holdText.textContent = 'Solte para cancelar';
-
-    holdInterval = setInterval(() => {
-      const elapsed = Date.now() - holdStartTime;
-      const progress = Math.min(elapsed / HOLD_TIME, 1);
-      holdRing.style.setProperty('--progress', progress);
-      if (progress >= 1) {
-        clearInterval(holdInterval);
-        revealCard();
-      }
-    }, 50);
-  }
-
-  function cancelHold() {
-    if (!holdInterval) return;
-    clearInterval(holdInterval);
-    holdInterval = null;
-    holdIndicator.classList.remove('active');
-    holdRing.classList.remove('active');
-    holdText.textContent = 'Segure para desvirar';
-  }
-
-  function revealCard() {
-    if (gameState.state !== 'WAITING_REVEAL') return;
-
-    cancelHold();
-    gameState.state = 'REVEALING';
-    gameState.cardState = 'REVEALING';
-
-    // Vibration
-    if (settings.vibrationEnabled && navigator.vibrate) {
-      navigator.vibrate(50);
-    }
-
-    newCardInner.classList.add('flipped');
-
-    setTimeout(() => {
-      gameState.state = 'QUESTION_REVEALED';
-      gameState.cardState = 'REVEALED';
-    }, FLIP_DURATION);
-  }
-
-  // Mouse events
-  newCardInner.addEventListener('mousedown', startHold);
-  newCardInner.addEventListener('mouseup', cancelHold);
-  newCardInner.addEventListener('mouseleave', cancelHold);
-
-  // Touch events
-  newCardInner.addEventListener('touchstart', (e) => {
     e.preventDefault();
     startHold();
-  }, { passive: false });
-  newCardInner.addEventListener('touchend', cancelHold);
-  newCardInner.addEventListener('touchcancel', cancelHold);
+  });
 
-  // Next button
-  btnNext.onclick = () => nextRound();
+  cardBack.addEventListener('pointerup', cancelHold);
+  cardBack.addEventListener('pointerleave', cancelHold);
+  cardBack.addEventListener('pointercancel', cancelHold);
+  cardBack.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Keyboard accessibility for revealing the card
+  cardBack.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      revealCard();
+    }
+  });
+
+  btnNext.addEventListener('click', () => nextRound());
 }
 
 function nextRound() {
@@ -473,25 +541,41 @@ function nextRound() {
   }
 
   gameState.round++;
-  gameState.state = 'WAITING_REVEAL';
+  gameState.state = 'TRANSITIONING';
   gameState.cardState = 'CLOSED';
 
   updateGameUI();
-  renderCurrentQuestion();
-  setupCardInteraction();
+  resetHoldVisuals();
+
+  // Flip card back to face-down first, then swap text once front face is past 90deg (no spoiler flash)
+  document.getElementById('card-inner').classList.remove('flipped');
+
+  const swapDelay = reducedMotionQuery.matches ? 0 : Math.ceil(FLIP_DURATION / 2);
+  transitionTimer = setTimeout(() => {
+    transitionTimer = null;
+    if (gameState.state !== 'TRANSITIONING') return;
+    const nextQuestion = getCurrentQuestion();
+    if (nextQuestion) {
+      document.getElementById('question-text').textContent = nextQuestion.text;
+    }
+    gameState.state = 'WAITING_REVEAL';
+  }, swapDelay);
 }
 
 function endGame() {
+  clearGameTimers();
   gameState.state = 'FINISHED';
   gameState.cardState = 'CLOSED';
 
   const session = getSessionData();
-  document.getElementById('gameover-count').textContent = `Você respondeu ${session.answeredCount} pergunta${session.answeredCount !== 1 ? 's' : ''}.`;
+  document.getElementById('gameover-count').textContent =
+    `Você respondeu ${session.answeredCount} pergunta${session.answeredCount !== 1 ? 's' : ''}.`;
 
   showScreen('gameover');
 }
 
 function resetGame() {
+  clearGameTimers();
   gameState = {
     sessionId: null,
     shuffledQuestions: [],
@@ -500,6 +584,7 @@ function resetGame() {
     state: 'READY',
     cardState: 'CLOSED'
   };
+  document.getElementById('card-inner')?.classList.remove('flipped');
 }
 
 // ----- UI HANDLERS -----
@@ -514,55 +599,29 @@ function openEditQuestion(id) {
 }
 
 function confirmDelete(id) {
-  ensureConfirmModal();
-
-  document.getElementById('confirm-title').textContent = 'Excluir pergunta?';
-  document.getElementById('confirm-message').textContent = 'Esta ação não pode ser desfeita.';
-
-  const okBtn = document.getElementById('btn-confirm-ok');
-  const cancelBtn = document.getElementById('btn-confirm-cancel');
-
-  const cleanup = () => {
-    hideModal('confirm');
-    okBtn.removeEventListener('click', handleOk);
-    cancelBtn.removeEventListener('click', cleanup);
-  };
-
-  const handleOk = () => {
-    deleteQuestion(id);
-    renderQuestionsList();
-    cleanup();
-  };
-
-  okBtn.addEventListener('click', handleOk);
-  cancelBtn.addEventListener('click', cleanup);
-  showModal('confirm');
+  openConfirmModal({
+    title: 'Excluir pergunta?',
+    message: 'Esta carta será removida do seu baralho atual.',
+    confirmLabel: 'Excluir',
+    onConfirm: () => {
+      deleteQuestion(id);
+      renderQuestionsList();
+      showToast('Pergunta removida do baralho.');
+    }
+  });
 }
 
 function confirmRestore() {
-  ensureConfirmModal();
-
-  document.getElementById('confirm-title').textContent = 'Restaurar baralho original?';
-  document.getElementById('confirm-message').textContent = 'Isso apagará suas perguntas personalizadas e restaurará as originais.';
-
-  const okBtn = document.getElementById('btn-confirm-ok');
-  const cancelBtn = document.getElementById('btn-confirm-cancel');
-
-  const cleanup = () => {
-    hideModal('confirm');
-    okBtn.removeEventListener('click', handleOk);
-    cancelBtn.removeEventListener('click', cleanup);
-  };
-
-  const handleOk = () => {
-    restoreDefaultQuestions();
-    renderQuestionsList();
-    cleanup();
-  };
-
-  okBtn.addEventListener('click', handleOk);
-  cancelBtn.addEventListener('click', cleanup);
-  showModal('confirm');
+  openConfirmModal({
+    title: 'Restaurar baralho original?',
+    message: `Isso apagará suas perguntas personalizadas e restaurará as ${DEFAULT_QUESTIONS.length} cartas originais.`,
+    confirmLabel: 'Restaurar',
+    onConfirm: () => {
+      restoreDefaultQuestions();
+      renderQuestionsList();
+      showToast(`${DEFAULT_QUESTIONS.length} perguntas originais restauradas.`);
+    }
+  });
 }
 
 // ----- EVENT LISTENERS -----
@@ -590,7 +649,7 @@ function initEventListeners() {
     if (e.target === modals.settings) hideModal('settings');
   });
 
-  // Questions Screen
+  // Questions Screen (delegated edit/delete listeners)
   document.getElementById('btn-back-menu').addEventListener('click', () => showScreen('menu'));
   document.getElementById('btn-add-question').addEventListener('click', () => {
     document.getElementById('question-input').value = '';
@@ -598,6 +657,20 @@ function initEventListeners() {
     showScreen('addQuestion');
   });
   document.getElementById('btn-restore').addEventListener('click', confirmRestore);
+  document.getElementById('questions-list').addEventListener('click', (e) => {
+    const editBtn = e.target.closest('.btn-edit');
+    if (editBtn) {
+      const article = editBtn.closest('article');
+      if (article?.dataset.id) openEditQuestion(article.dataset.id);
+      return;
+    }
+
+    const deleteBtn = e.target.closest('.btn-delete');
+    if (deleteBtn) {
+      const article = deleteBtn.closest('article');
+      if (article?.dataset.id) confirmDelete(article.dataset.id);
+    }
+  });
 
   // Add Question
   document.getElementById('btn-back-questions').addEventListener('click', () => showScreen('questions'));
@@ -608,13 +681,17 @@ function initEventListeners() {
   document.getElementById('new-question-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = document.getElementById('question-input').value.trim();
-    if (!text) return;
+    if (!text) {
+      showToast('Escreva o texto da pergunta antes de salvar.');
+      return;
+    }
     try {
       addQuestion(text);
-      showScreen('questions');
       renderQuestionsList();
+      showScreen('questions');
+      showToast('Pergunta adicionada ao baralho.');
     } catch (err) {
-      alert(err.message);
+      showToast(err.message);
     }
   });
 
@@ -627,22 +704,32 @@ function initEventListeners() {
   document.getElementById('edit-question-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = document.getElementById('edit-input').value.trim();
-    if (!text || !currentEditId) return;
+    if (!text || !currentEditId) {
+      showToast('Escreva o texto da pergunta antes de salvar.');
+      return;
+    }
     try {
       updateQuestion(currentEditId, text);
-      showScreen('questions');
       renderQuestionsList();
+      showScreen('questions');
+      showToast('Alterações salvas.');
     } catch (err) {
-      alert(err.message);
+      showToast(err.message);
     }
   });
 
   // Game Screen
+  initCardInteraction();
   document.getElementById('btn-back-game').addEventListener('click', () => {
-    if (confirm('Deseja realmente sair da partida?')) {
-      resetGame();
-      showScreen('menu');
-    }
+    openConfirmModal({
+      title: 'Sair da partida?',
+      message: 'O progresso da rodada atual será perdido.',
+      confirmLabel: 'Sair',
+      onConfirm: () => {
+        resetGame();
+        showScreen('menu');
+      }
+    });
   });
   document.getElementById('btn-pause-game').addEventListener('click', () => showModal('settings'));
 
@@ -658,8 +745,18 @@ function initEventListeners() {
 
   // Confirm Modal backdrop
   modals.confirm.addEventListener('click', (e) => {
-    if (e.target === modals.confirm) {
-      document.getElementById('btn-confirm-cancel').click();
+    if (e.target === modals.confirm && confirmCleanup) {
+      confirmCleanup();
+    }
+  });
+
+  // Global Escape handler for modals
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!modals.confirm.hidden && confirmCleanup) {
+      confirmCleanup();
+    } else if (!modals.settings.hidden) {
+      hideModal('settings');
     }
   });
 }
@@ -668,23 +765,16 @@ function initEventListeners() {
 function init() {
   loadQuestions();
   loadSettings();
-  ensureConfirmModal();
   initEventListeners();
   updateMenuCount();
   showScreen('menu');
 }
 
-function updateMenuCount() {
-  const activeCount = getActiveQuestions().length;
-  document.getElementById('menu-question-count').textContent = `${activeCount} CARTAS PRONTAS`;
-}
-
-// Start
 document.addEventListener('DOMContentLoaded', init);
 
-// Handle visibility change (pause game if hidden)
+// Cancel any active hold if the user switches tabs/apps
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && gameState.state === 'WAITING_REVEAL') {
-    // Game is paused automatically by browser
+  if (document.hidden) {
+    cancelHold();
   }
 });
