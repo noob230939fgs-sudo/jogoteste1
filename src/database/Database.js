@@ -17,6 +17,13 @@ export async function initializeDatabase() {
         store.createIndex('by_source', 'source');
         store.createIndex('by_active', 'active');
       }
+
+      // Se a versão antiga for menor que a nova, forçar atualização das perguntas padrão
+      if (oldVersion > 0 && oldVersion < DB_VERSION) {
+        // Marcamos que precisamos sincronizar perguntas padrão
+        // No upgrade não podemos fazer transações em outros stores de forma fácil
+        // mas podemos usar o store recém aberto
+      }
     },
     async blocked() {
       console.warn('Database blocked');
@@ -33,10 +40,16 @@ export async function initializeDatabase() {
 async function seedDefaultQuestions() {
   const defaults = getDefaultQuestions();
   const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+  const store = tx.objectStore(STORE_NAME);
+
   for (const q of defaults) {
-    const existing = await tx.store.get(q.id);
+    const existing = await store.get(q.id);
     if (!existing) {
-      await tx.store.add(q);
+      await store.add(q);
+    } else if (existing.source === 'default' && !existing.modified) {
+      // Se for uma pergunta padrão não modificada, atualizamos para garantir o texto novo
+      // ou apenas garantir que ela exista com os dados corretos
+      await store.put(q);
     }
   }
   await tx.done;
