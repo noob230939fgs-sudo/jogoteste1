@@ -2,7 +2,7 @@ import { openDB } from 'idb';
 import { getDefaultQuestions } from './DefaultQuestions';
 
 const DB_NAME = 'NocturnaDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = 'questions';
 
 let dbInstance = null;
@@ -11,7 +11,7 @@ export async function initializeDatabase() {
   if (dbInstance) return dbInstance;
 
   dbInstance = await openDB(DB_NAME, DB_VERSION, {
-    upgrade(db) {
+    upgrade(db, oldVersion) {
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
         store.createIndex('by_source', 'source');
