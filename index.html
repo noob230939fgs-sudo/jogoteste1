@@ -299,6 +299,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-body text-body-md text-on-surface">Vibração ao revelar carta</span>
             <input type="checkbox" id="setting-vibration" checked class="rounded bg-surface-container border-outline text-primary focus:ring-primary-luminous">
           </label>
+          <div id="setting-apk-section" class="pt-gutter-sm border-t border-outline-subtle">
+            <a id="btn-download-apk" href="./downloads/nocturna.apk" download="NOCTURNA.apk" class="w-full inline-flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-primary-dark/80 border border-primary-luminous/40 hover:border-primary-luminous hover:bg-primary-dark active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-luminous">
+              <span class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/30 text-accent-pink shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+                </span>
+                <span class="flex flex-col text-left">
+                  <span class="font-label text-label-lg text-on-surface">Baixar aplicativo (APK)</span>
+                  <span id="apk-version-label" class="font-body text-label-sm text-on-surface-muted">Android • v1.0 • 3,6 MB</span>
+                </span>
+              </span>
+              <span class="material-symbols-outlined text-title-md text-accent-pink shrink-0" aria-hidden="true">download</span>
+            </a>
+          </div>
         </div>
         <footer class="flex justify-end">
           <button id="btn-save-settings" type="button" class="px-gutter-xl py-gutter-sm rounded-full bg-primary text-on-primary border border-primary-luminous/40 active:scale-95 transition-transform">

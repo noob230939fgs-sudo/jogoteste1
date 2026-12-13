@@ -649,6 +649,16 @@ function initEventListeners() {
     if (e.target === modals.settings) hideModal('settings');
   });
 
+  // Hide APK download option when already running inside the installed Android app
+  const apkSection = document.getElementById('setting-apk-section');
+  const apkDownloadBtn = document.getElementById('btn-download-apk');
+  if (apkSection && window.Capacitor?.isNativePlatform?.()) {
+    apkSection.hidden = true;
+  }
+  apkDownloadBtn?.addEventListener('click', () => {
+    showToast('Iniciando download do NOCTURNA.apk...');
+  });
+
   // Questions Screen (delegated edit/delete listeners)
   document.getElementById('btn-back-menu').addEventListener('click', () => showScreen('menu'));
   document.getElementById('btn-add-question').addEventListener('click', () => {

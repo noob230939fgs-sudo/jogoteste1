@@ -7,9 +7,14 @@
     "dev": "serve .",
     "start": "serve .",
     "build": "echo 'No build step needed - vanilla JS'",
-    "test": "echo 'No tests configured for vanilla version'"
+    "test": "echo 'No tests configured for vanilla version'",
+    "android:prepare": "node scripts/prepare-web.mjs",
+    "android:sync": "node scripts/prepare-web.mjs && npx cap sync android"
   },
   "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "serve": "^14.2.8"
   },
   "repository": {

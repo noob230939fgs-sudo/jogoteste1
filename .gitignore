@@ -5,6 +5,14 @@
 node_modules/
 dist/
 build/
+www/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+*.keystore
+*.jks
 *.log
 .DS_Store
 .vite/

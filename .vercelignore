@@ -1,6 +1,10 @@
 node_modules
 .git
 .vercel
+android
+www
+scripts
+capacitor.config.json
 tests
 vite.config.js
 src/main.js
